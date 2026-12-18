@@ -1,8 +1,8 @@
 /**
- * Sync documentation sources → README(.en).md + docs/.generated/** + llms*.txt
+ * Sync documentation sources → README(.en).md + docs/generated/** + llms*.txt
  *
  * Tracked output: README.md / README.en.md injection regions only.
- * Gitignored: docs/.generated/, llms.txt, llms-full.txt
+ * Gitignored: docs/generated/, llms.txt, llms-full.txt
  *
  * Usage:
  *   node scripts/sync-docs.mjs
@@ -21,7 +21,7 @@ import { spawnSync } from 'node:child_process'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const check = process.argv.includes('--check')
-const GENERATED_DIR = join(root, 'docs/.generated')
+const GENERATED_DIR = join(root, 'docs/generated')
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 if (!pkg.homepage) throw new Error('package.json is missing "homepage"')
@@ -42,9 +42,9 @@ function read(rel) {
 function resolveAsset(md, target, generatedRel) {
   return md.replace(/\{\{asset:([^}]+)\}\}/g, (_m, name) => {
     if (target === 'readme') return `./docs/${name}`
-    const depth = generatedRel.split('/').length - 1
-    const prefix = depth <= 0 ? '../' : '../'.repeat(depth)
-    return `${prefix}${name}`
+    // docs/generated/<rel> → climb to docs/ for shared assets (demo gifs, etc.)
+    const depth = generatedRel.split('/').length // e.g. addons/group.md → 2
+    return `${'../'.repeat(depth)}${name}`
   })
 }
 
@@ -190,7 +190,7 @@ function syncGeneratedPages() {
           locale === 'zh'
             ? page.generated
             : page.generated.replace(/\.md$/, '.en.md')
-        const outRel = `docs/.generated/${outName}`
+        const outRel = `docs/generated/${outName}`
 
         let body
         let sources

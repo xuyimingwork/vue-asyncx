@@ -6,7 +6,7 @@ coverage
 .pnpm-store
 docs/.vitepress/dist
 docs/.vitepress/cache
-docs/.generated/
+docs/generated/
 
 # docs:sync generated (only README.md / README.en.md stay tracked)
 llms.txt

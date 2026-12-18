@@ -38,7 +38,7 @@ for (const section of manifest.sidebar) {
       src = join(root, page.source.en)
     } else {
       const name = String(page.generated).replace(/\.md$/, '.en.md')
-      src = join(root, 'docs/.generated', name)
+      src = join(root, 'docs/generated', name)
     }
     if (!existsSync(src)) {
       throw new Error(`Missing ${relative(root, src)}`)

@@ -61,7 +61,7 @@
 - `pnpm build`：构建项目
 - `pnpm lint`：运行代码检查
 - `pnpm lint:fix`：自动修复代码问题
-- `pnpm docs:sync`：从片段生成 README 注入区、`docs/.generated/`、`llms*.txt`
+- `pnpm docs:sync`：从片段生成 README 注入区、`docs/generated/`、`llms*.txt`
 - `pnpm docs:sync:check`：校验 README 与 SSOT 是否漂移（CI 使用）
 - `pnpm docs:dev`：先 sync，再启动文档站（含在线 Demo）
 - `pnpm docs:build`：先 sync，再构建文档站，并写入 dist 内 llms 资源
@@ -143,7 +143,7 @@ Closes #123
    - 确保测试覆盖率不降低
 
 2. **更新文档**
-   - 功能用法改 `src/**/usage.md` 与 `usage.en.md`（不要手改 README 注入区或 `docs/.generated/`）
+   - 功能用法改 `src/**/usage.md` 与 `usage.en.md`（不要手改 README 注入区或 `docs/generated/`）
    - 改完执行 `pnpm docs:sync`，再提交更新后的 `README.md` / `README.en.md`
    - 更新 CHANGELOG.md（如果适用）
 
@@ -281,7 +281,7 @@ describe('createTracker', () => {
 **不要手改**（生成物）：
 
 - `README.md` / `README.en.md` 中 `<!-- shared:… -->` 注入区与 `<!-- toc -->` 目录
-- `docs/.generated/**`（gitignore）
+- `docs/generated/**`（gitignore）
 - `llms.txt` / `llms-full.txt`（gitignore；发布与文档站构建时生成）
 
 提 PR 前请确保 `pnpm docs:sync:check` 通过。

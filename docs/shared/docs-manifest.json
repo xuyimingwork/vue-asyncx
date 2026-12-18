@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source for VitePress sidebar, README chapter injection, and llms index. Edit src/**/usage.md (+ usage.en.md) and docs/shared; run pnpm docs:sync. Generated pages land in docs/.generated/ and llms*.txt (gitignored). Only README.md / README.en.md injection regions are tracked outputs.",
+  "$comment": "Single source for VitePress sidebar, README chapter injection, and llms index. Edit src/**/usage.md (+ usage.en.md) and docs/shared; run pnpm docs:sync. Generated pages land in docs/generated/ and llms*.txt (gitignored). Only README.md / README.en.md injection regions are tracked outputs.",
   "sidebar": [
     {
       "id": "start",
