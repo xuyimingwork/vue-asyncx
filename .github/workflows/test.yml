@@ -42,8 +42,9 @@ jobs:
           fail_ci_if_error: false
 
   # E2E 测试
+  # ubuntu-latest 已切到 26.04；Playwright < 1.61 无 ubuntu26.04 浏览器包
   test_e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - name: Install Dependencies
