@@ -1,0 +1,172 @@
+{
+  "$comment": "Single source for VitePress sidebar, README chapter injection, and llms index. Edit src/**/usage.md (+ usage.en.md) and docs/shared; run pnpm docs:sync. Generated pages land in docs/.generated/ and llms*.txt (gitignored). Only README.md / README.en.md injection regions are tracked outputs.",
+  "sidebar": [
+    {
+      "id": "start",
+      "title": { "zh": "开始", "en": "Start" },
+      "llmsSection": "Start",
+      "pages": [
+        {
+          "id": "introduction",
+          "title": { "zh": "简介", "en": "Introduction" },
+          "source": { "zh": "docs/introduction.md", "en": "docs/introduction.en.md" },
+          "route": "introduction",
+          "generated": false,
+          "note": "philosophy: naming, race safety, addons"
+        },
+        {
+          "id": "quick-start",
+          "title": { "zh": "快速上手", "en": "Quick Start" },
+          "route": "quick-start",
+          "generated": "quick-start.md",
+          "compose": {
+            "zh": [
+              "docs/shared/zh/install.md",
+              {
+                "file": "src/hooks/use-async/usage.md",
+                "extractHeading": "基本用法",
+                "heading": "## useAsync - 异步函数管理"
+              },
+              {
+                "file": "src/hooks/use-async-data/usage.md",
+                "extractHeading": "基本用法",
+                "heading": "## useAsyncData - 异步数据管理"
+              }
+            ],
+            "en": [
+              "docs/shared/en/install.md",
+              {
+                "file": "src/hooks/use-async/usage.en.md",
+                "extractHeading": "Basic usage",
+                "heading": "## useAsync — async functions"
+              },
+              {
+                "file": "src/hooks/use-async-data/usage.en.md",
+                "extractHeading": "Basic usage",
+                "heading": "## useAsyncData — async data"
+              }
+            ]
+          },
+          "pageTitle": { "zh": "快速开始", "en": "Quick Start" },
+          "note": "install + basic examples"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "title": { "zh": "组合式函数", "en": "Composables" },
+      "llmsSection": "Composables",
+      "pages": [
+        {
+          "id": "use-async",
+          "title": { "zh": "useAsync 使用异步函数", "en": "useAsync" },
+          "source": {
+            "zh": "src/hooks/use-async/usage.md",
+            "en": "src/hooks/use-async/usage.en.md"
+          },
+          "route": "hooks/use-async",
+          "generated": "hooks/use-async.md",
+          "note": "wrap async fn with loading/error/arguments"
+        },
+        {
+          "id": "use-async-data",
+          "title": { "zh": "useAsyncData 使用异步数据", "en": "useAsyncData" },
+          "source": {
+            "zh": "src/hooks/use-async-data/usage.md",
+            "en": "src/hooks/use-async-data/usage.en.md"
+          },
+          "route": "hooks/use-async-data",
+          "generated": "hooks/use-async-data.md",
+          "note": "named data + query + loading with race safety"
+        }
+      ]
+    },
+    {
+      "id": "addons",
+      "title": { "zh": "插件", "en": "Addons" },
+      "llmsSection": "Addons",
+      "pages": [
+        {
+          "id": "group",
+          "title": { "zh": "withAddonGroup 调用分组", "en": "withAddonGroup" },
+          "source": {
+            "zh": "src/addons/group/usage.md",
+            "en": "src/addons/group/usage.en.md"
+          },
+          "route": "addons/group",
+          "generated": "addons/group.md",
+          "note": "per-key parallel loading/error/data"
+        }
+      ]
+    }
+  ],
+  "readme": {
+    "zh": {
+      "file": "README.md",
+      "sections": [
+        {
+          "marker": "naming",
+          "title": "设计哲学：约定带来效率",
+          "parts": [{ "file": "docs/shared/zh/naming-convention.md" }]
+        },
+        {
+          "marker": "use-async",
+          "title": "useAsync",
+          "parts": { "file": "src/hooks/use-async/usage.md" }
+        },
+        {
+          "marker": "use-async-data",
+          "title": "useAsyncData",
+          "parts": { "file": "src/hooks/use-async-data/usage.md" }
+        },
+        {
+          "marker": "group",
+          "title": "withAddonGroup",
+          "parts": { "file": "src/addons/group/usage.md" }
+        }
+      ]
+    },
+    "en": {
+      "file": "README.en.md",
+      "sections": [
+        {
+          "marker": "naming",
+          "title": "Design Philosophy: Convention Brings Efficiency",
+          "parts": [{ "file": "docs/shared/en/naming-convention.md" }]
+        },
+        {
+          "marker": "use-async",
+          "title": "useAsync",
+          "parts": { "file": "src/hooks/use-async/usage.en.md" }
+        },
+        {
+          "marker": "use-async-data",
+          "title": "useAsyncData",
+          "parts": { "file": "src/hooks/use-async-data/usage.en.md" }
+        },
+        {
+          "marker": "group",
+          "title": "withAddonGroup",
+          "parts": { "file": "src/addons/group/usage.en.md" }
+        }
+      ]
+    }
+  },
+  "external": [
+    {
+      "title": "Changelog",
+      "url": "https://github.com/xuyimingwork/vue-asyncx/blob/main/CHANGELOG.md",
+      "note": "release history"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com/xuyimingwork/vue-asyncx",
+      "note": "source"
+    },
+    {
+      "title": "npm",
+      "url": "https://www.npmjs.com/package/vue-asyncx",
+      "note": "package"
+    }
+  ]
+}

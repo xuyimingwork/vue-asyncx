@@ -61,8 +61,10 @@
 - `pnpm build`：构建项目
 - `pnpm lint`：运行代码检查
 - `pnpm lint:fix`：自动修复代码问题
-- `pnpm docs:dev`：本地启动文档站（含在线 Demo）
-- `pnpm docs:build`：构建文档站产物，用于部署
+- `pnpm docs:sync`：从片段生成 README 注入区、`docs/.generated/`、`llms*.txt`
+- `pnpm docs:sync:check`：校验 README 与 SSOT 是否漂移（CI 使用）
+- `pnpm docs:dev`：先 sync，再启动文档站（含在线 Demo）
+- `pnpm docs:build`：先 sync，再构建文档站，并写入 dist 内 llms 资源
 
 ### 在线 Demo
 
@@ -141,8 +143,8 @@ Closes #123
    - 确保测试覆盖率不降低
 
 2. **更新文档**
-   - 如果添加了新功能，更新 README.md
-   - 如果修改了 API，更新相关文档
+   - 功能用法改 `src/**/usage.md` 与 `usage.en.md`（不要手改 README 注入区或 `docs/.generated/`）
+   - 改完执行 `pnpm docs:sync`，再提交更新后的 `README.md` / `README.en.md`
    - 更新 CHANGELOG.md（如果适用）
 
 3. **创建 Pull Request**
@@ -265,23 +267,46 @@ describe('createTracker', () => {
 
 ## 六、文档贡献
 
+### 单一数据源（SSOT）
+
+| 改什么 | 编辑哪里 | 然后 |
+|--------|----------|------|
+| Hook / Addon 用法与 API | `src/**/usage.md` 与 `src/**/usage.en.md` | `pnpm docs:sync` |
+| 命名约定（README 章节） | `docs/shared/{zh,en}/naming-convention.md` | `pnpm docs:sync` |
+| 侧栏 / README 章节编排 / llms 收录 | `docs/shared/docs-manifest.json` | `pnpm docs:sync` |
+| Agent 心智与 pitfalls | `docs/shared/llms-header.md`、`llms-pitfalls-*.md` | `pnpm docs:sync` |
+| 理念长文（简介等） | `docs/introduction.md`、`docs/introduction.en.md` | 一般无需 sync |
+| 首页 | `docs/index.md`、`docs/en-index.md` | — |
+
+**不要手改**（生成物）：
+
+- `README.md` / `README.en.md` 中 `<!-- shared:… -->` 注入区与 `<!-- toc -->` 目录
+- `docs/.generated/**`（gitignore）
+- `llms.txt` / `llms-full.txt`（gitignore；发布与文档站构建时生成）
+
+提 PR 前请确保 `pnpm docs:sync:check` 通过。
+
 ### 文档更新流程
 
-1. 如果修改了 API，必须更新相关文档
-2. 如果添加了新功能，更新 README.md 和 API 文档
-3. 如果修改了架构，更新架构文档
+1. 修改 API / 用法时，更新对应 `usage` / `usage.en` 片段（中英同步）
+2. 运行 `pnpm docs:sync`，将变更同步进 README
+3. 理念性说明放在 `docs/`，不要复制进功能片段
 
 ### 文档风格指南
 
-- 使用 Markdown 格式
-- 代码示例使用 TypeScript
+- 中英文成对维护（`usage.md` ↔ `usage.en.md`，理念页 `*.md` ↔ `*.en.md`）
+- 使用 Markdown；代码示例使用 TypeScript
 - 保持文档与代码同步
 - 使用清晰的结构和标题
 
 ### 文档位置
 
-- **用户文档**：`README.md`
+- **README（用库全量 / vibe）**：`README.md`、`README.en.md`（由 sync 注入）
+- **功能用法**：`src/hooks/*/usage.md`、`src/addons/*/usage.md` 及对应 `usage.en.md`
+- **理念 / 站点手写页**：`docs/introduction.md` 等
+- **编排与 Agent 前言**：`docs/shared/`
 - **贡献指南**：`CONTRIBUTING.md`（本文件）
+- **变更日志**：`CHANGELOG.md`
 
 ## 七、发布流程
 

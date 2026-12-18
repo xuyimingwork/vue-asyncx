@@ -12,6 +12,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  docs_sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Dependencies
+        uses: ./.github/actions/install
+      - name: Check docs sync (README)
+        run: pnpm run docs:sync:check
+
   # 单元测试覆盖率
   test_unit_coverage:
     runs-on: ubuntu-latest

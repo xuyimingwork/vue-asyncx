@@ -42,4 +42,8 @@ features:
   - icon: 🧪
     title: 测试全面
     details: 100% 测试覆盖率，300+ 用例严苛打磨
+  - icon: 🤖
+    title: Agent 友好
+    details: 提供 llms.txt / llms-full.txt，方便编码 Agent 离线读取完整用法
+    link: /llms.txt
 ---

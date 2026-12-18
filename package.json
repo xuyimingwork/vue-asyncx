@@ -5,7 +5,9 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "main": "./dist/vue-asyncx.umd.cjs",
   "module": "./dist/vue-asyncx.js",
@@ -55,10 +57,13 @@
     "lint:fix": "oxlint --fix",
     "demo:build": "node scripts/build-demos.js",
     "demo:dev": "node scripts/build-demos.js --mode development --watch",
+    "docs:sync": "node scripts/sync-docs.mjs",
+    "docs:sync:check": "node scripts/sync-docs.mjs --check",
+    "docs:llms": "node scripts/gen-llms-txt.mjs",
     "docs:dev": "run-p -r demo:dev docs:dev:site",
-    "docs:dev:site": "vitepress dev docs",
+    "docs:dev:site": "pnpm docs:sync && vitepress dev docs",
     "docs:build": "run-s demo:build docs:build:site",
-    "docs:build:site": "vitepress build docs",
+    "docs:build:site": "pnpm docs:sync && vitepress build docs && node scripts/emit-docs-llms.mjs",
     "docs:preview": "vitepress preview docs",
     "pack": "rm -rf ./dist-pack && pnpm pack --pack-destination ./dist-pack && mv ./dist-pack/*.tgz ./dist-pack/vue-asyncx.tgz",
     "build": "vite build && node scripts/post-build-dts.js",
@@ -66,7 +71,7 @@
     "check:exports": "publint ./dist-pack/vue-asyncx.tgz",
     "check:types": "attw ./dist-pack/vue-asyncx.tgz",
     "check:all": "run-s run:build-pack check:exports check:types",
-    "prepublishOnly": "run-s check:all",
+    "prepublishOnly": "run-s docs:llms check:all",
     "release": "node scripts/release/bin/cli.js"
   },
   "keywords": [

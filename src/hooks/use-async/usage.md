@@ -99,7 +99,6 @@ watch(() => props.id, () => init(), { immediate: true })
 
 > `options.watch` 支持所有 [Vue watch 的 WatchSource](https://vuejs.org/api/reactivity-core.html#watch)
 
-
 ### watch 选项
 
 对于 Vue watch 的其它配置，如 `once`、`deep`、`flush` 等，`useAsync` 全支持，可以通过 `options.watchOptions` 配置。

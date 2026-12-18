@@ -2,7 +2,7 @@
 
 `withAddonGroup` 让**一个异步函数**依据需要进行分组，每个分组状态独立还支持并发调用。
 
-![](../../../docs/demo-addon-group.gif)
+![]({{asset:demo-addon-group.gif}})
 
 典型场景包括：
 
