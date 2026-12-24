@@ -59,7 +59,7 @@
     "demo:dev": "node scripts/build-demos.js --mode development --watch",
     "docs:sync": "node scripts/sync-docs.mjs",
     "docs:sync:check": "node scripts/sync-docs.mjs --check",
-    "docs:llms": "node scripts/gen-llms-txt.mjs",
+    "docs:llms": "node scripts/sync-docs.mjs --llms-only",
     "docs:dev": "run-p -r demo:dev docs:dev:site",
     "docs:dev:site": "pnpm docs:sync && vitepress dev docs",
     "docs:build": "run-s demo:build docs:build:site",

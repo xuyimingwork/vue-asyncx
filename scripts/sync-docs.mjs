@@ -7,6 +7,7 @@
  * Usage:
  *   node scripts/sync-docs.mjs
  *   node scripts/sync-docs.mjs --check
+ *   node scripts/sync-docs.mjs --llms-only   # only docs/generated/** + llms*.txt
  */
 import {
   existsSync,
@@ -21,6 +22,7 @@ import { spawnSync } from 'node:child_process'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const check = process.argv.includes('--check')
+const llmsOnly = process.argv.includes('--llms-only')
 const GENERATED_DIR = join(root, 'docs/generated')
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -285,9 +287,9 @@ function runPost(script, { tracked }) {
 }
 
 const genResults = syncGeneratedPages()
-const readmeResults = syncReadmes()
+const readmeResults = llmsOnly ? [] : syncReadmes()
 
-runPost('scripts/gen-readme-toc.mjs', { tracked: true })
+if (!llmsOnly) runPost('scripts/gen-readme-toc.mjs', { tracked: true })
 runPost('scripts/gen-llms-txt.mjs', { tracked: false })
 
 if (check) {

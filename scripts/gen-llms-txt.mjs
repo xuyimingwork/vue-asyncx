@@ -138,7 +138,9 @@ function buildLlmsFullTxt() {
     for (const page of pages) {
       const file = pageSourceFile(page)
       if (!existsSync(file)) {
-        throw new Error(`Missing English page for llms-full: ${relative(root, file)}`)
+        throw new Error(
+          `Missing English page for llms-full: ${relative(root, file)}. Run \`pnpm docs:sync\` first.`,
+        )
       }
       let body = stripVitePressChrome(readFileSync(file, 'utf8'), { docsUrl: DOCS_URL })
       body = demoteHeadings(body)
