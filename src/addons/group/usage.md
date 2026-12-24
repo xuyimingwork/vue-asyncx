@@ -44,13 +44,18 @@ const {
 
 ## 数据结构
 
-`{name}Group` 是一个**按 key 分组**的**响应式**数据集合：
+`{name}Group` 是一个存放**按 key 分组**数据的 `ComputedRef` 映射，而不是普通的 `reactive({})` 对象：
 
 ```ts
-confirmGroup[key]
+confirmGroup[item.id]       // <template> 中：顶层 ComputedRef 会自动解包
+confirmGroup.value[item.id] // <script setup> / JS / TS 中：必须使用 .value
 ```
 
-每个 `{name}Group[key]` 始终包含以下字段：
+- 模板中 Vue 会自动解包顶层 `ComputedRef`：使用 `confirmGroup[item.id]?.loading`（模板里**不要**写 `.value`）
+- `<script setup>` / JS / TS 中使用 `confirmGroup.value[item.id]?.loading`
+- `{name}Group[key]` 内部字段（`loading`、`error`、`data` 等）是普通值，不是 Ref，不需要再写 `.value`
+
+每个 `{name}Group.value[key]` 始终包含以下字段：
 
 ```ts
 type GroupType<M extends (...args: any[]) => any> = {
@@ -65,17 +70,21 @@ type GroupType<M extends (...args: any[]) => any> = {
 
 ### 特点说明
 
-`{name}Group[key]` 是按需生成的。如果某个 key 从未被调用过时，`{name}Group[key]` 为 `undefined`，因此访问时需要使用可选链 `?.`
+`{name}Group[key]` 是按需生成的。如果某个 key 从未被调用过时，`{name}Group.value[key]` 为 `undefined`，因此访问时需要使用可选链 `?.`
 
 ```ts
-// ✅ 正确
+// ✅ 正确（模板中）
 confirmGroup[item.id]?.loading
+
+// ✅ 正确（<script setup> / JS / TS 中）
+confirmGroup.value[item.id]?.loading
 
 // ❌ 错误（key 可能尚未存在）
 confirmGroup[item.id].loading
+confirmGroup.value[item.id].loading
 ```
 
-> 要欺骗 ts `{name}Group` 包含所有 `key` 很困难，会造成类型与实现不一致，所以统一通过可选链访问
+> 要欺骗 ts `{name}Group` 包含所有 `key` 很困难，会造成类型与实现不一致，所以统一通过可选链访问（模板之外记得加 `.value`）
 
 ## 插件特性
 

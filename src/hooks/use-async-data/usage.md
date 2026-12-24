@@ -130,6 +130,8 @@ watch(() => props.id, () => queryUser(), { immediate: true })
 
 > `options.watch` 支持所有 [Vue watch 的 WatchSource](https://vuejs.org/api/reactivity-core.html#watch)
 
+> 注意：默认情况下，`watch` 和 `immediate` 触发查询函数时**不会传入参数**，watch 的新值 `newValue` 不会自动透传。请通过闭包读取响应式值（`() => api.getUser(props.id)`），或使用 `watchOptions.handlerCreator` 显式转发参数。
+
 ### watch 选项
 
 对于 Vue watch 的其它配置，如 `once`、`deep`、`flush` 等，`useAsyncData` 全支持，可以通过 `options.watchOptions` 配置。
@@ -240,7 +242,7 @@ const {
 import { getAsyncDataContext, useAsyncData } from 'vue-asyncx'
 
 const { progress, queryProgress } = useAsyncData('progress', async (init = 0) => {
-  const { getData, updateData } = getAsyncDataContext()
+  const { getData, updateData } = getAsyncDataContext()!
   updateData(init)
   await wait(100)
   updateData(50)
@@ -251,7 +253,9 @@ const { progress, queryProgress } = useAsyncData('progress', async (init = 0) =>
 queryProgress(10)
 ```
 
-> - `getAsyncDataContext` 仅在**函数同步部分**可拿到上下文，异步回调中为 `null`
+> - `getAsyncDataContext` 仅在 **`useAsyncData` 函数的同步部分**可拿到上下文，异步回调中或 `await` 之后为 `null`
+> - 在 `useAsync` 中调用或脱离 fetcher 在外部调用也会返回 `null`（不会抛错）
+> - 返回类型为 `{ getData, updateData } | null`，TypeScript 严格模式下解构前需要判空或使用非空断言
 > - `getData`、`updateData` 内部已自动处理竞态，使用时无需关心
 
 延伸阅读：[高级用法：利用中途更新实现时间切片](https://juejin.cn/post/7600068631359963142)

@@ -57,6 +57,20 @@ confirm('item2', { force: false })
 
 如果需要展示 `result`，建议使用 `useAsyncData`
 
+### 错误处理
+
+`useAsync` 不会吞掉错误。包装后的函数仍返回原始结果或 Promise：异步失败时返回的 Promise 仍会 reject，同步抛错也会同步抛出。`{name}Error` 只是最新错误的响应式记录，不会替你处理 rejection。
+
+```ts
+const { confirm, confirmError } = useAsync('confirm', api.confirm)
+
+try {
+  await confirm()
+} catch (error) {
+  // 处理失败；同时 confirmError.value 也会被赋值
+}
+```
+
 ## 立即执行
 
 默认情况下，函数不会自动执行，可以设置 `options.immediate = true` 自动调用函数。
@@ -98,6 +112,8 @@ watch(() => props.id, () => init(), { immediate: true })
 ```
 
 > `options.watch` 支持所有 [Vue watch 的 WatchSource](https://vuejs.org/api/reactivity-core.html#watch)
+
+> 注意：默认情况下，`watch` 和 `immediate` 触发包装函数时**不会传入参数**，watch 的新值 `newValue` 不会自动透传。请通过闭包读取响应式值（`() => api.init(props.id)`），或使用 `watchOptions.handlerCreator` 显式转发参数。
 
 ### watch 选项
 

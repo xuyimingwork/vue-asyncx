@@ -170,6 +170,20 @@ confirm('item2', { force: false })
 
 如果需要展示 `result`，建议使用 `useAsyncData`
 
+#### 错误处理
+
+`useAsync` 不会吞掉错误。包装后的函数仍返回原始结果或 Promise：异步失败时返回的 Promise 仍会 reject，同步抛错也会同步抛出。`{name}Error` 只是最新错误的响应式记录，不会替你处理 rejection。
+
+```ts
+const { confirm, confirmError } = useAsync('confirm', api.confirm)
+
+try {
+  await confirm()
+} catch (error) {
+  // 处理失败；同时 confirmError.value 也会被赋值
+}
+```
+
 ### 立即执行
 
 默认情况下，函数不会自动执行，可以设置 `options.immediate = true` 自动调用函数。
@@ -211,6 +225,8 @@ watch(() => props.id, () => init(), { immediate: true })
 ```
 
 > `options.watch` 支持所有 [Vue watch 的 WatchSource](https://vuejs.org/api/reactivity-core.html#watch)
+
+> 注意：默认情况下，`watch` 和 `immediate` 触发包装函数时**不会传入参数**，watch 的新值 `newValue` 不会自动透传。请通过闭包读取响应式值（`() => api.init(props.id)`），或使用 `watchOptions.handlerCreator` 显式转发参数。
 
 #### watch 选项
 
@@ -468,6 +484,8 @@ watch(() => props.id, () => queryUser(), { immediate: true })
 
 > `options.watch` 支持所有 [Vue watch 的 WatchSource](https://vuejs.org/api/reactivity-core.html#watch)
 
+> 注意：默认情况下，`watch` 和 `immediate` 触发查询函数时**不会传入参数**，watch 的新值 `newValue` 不会自动透传。请通过闭包读取响应式值（`() => api.getUser(props.id)`），或使用 `watchOptions.handlerCreator` 显式转发参数。
+
 #### watch 选项
 
 对于 Vue watch 的其它配置，如 `once`、`deep`、`flush` 等，`useAsyncData` 全支持，可以通过 `options.watchOptions` 配置。
@@ -578,7 +596,7 @@ const {
 import { getAsyncDataContext, useAsyncData } from 'vue-asyncx'
 
 const { progress, queryProgress } = useAsyncData('progress', async (init = 0) => {
-  const { getData, updateData } = getAsyncDataContext()
+  const { getData, updateData } = getAsyncDataContext()!
   updateData(init)
   await wait(100)
   updateData(50)
@@ -589,7 +607,9 @@ const { progress, queryProgress } = useAsyncData('progress', async (init = 0) =>
 queryProgress(10)
 ```
 
-> - `getAsyncDataContext` 仅在**函数同步部分**可拿到上下文，异步回调中为 `null`
+> - `getAsyncDataContext` 仅在 **`useAsyncData` 函数的同步部分**可拿到上下文，异步回调中或 `await` 之后为 `null`
+> - 在 `useAsync` 中调用或脱离 fetcher 在外部调用也会返回 `null`（不会抛错）
+> - 返回类型为 `{ getData, updateData } | null`，TypeScript 严格模式下解构前需要判空或使用非空断言
 > - `getData`、`updateData` 内部已自动处理竞态，使用时无需关心
 
 延伸阅读：[高级用法：利用中途更新实现时间切片](https://juejin.cn/post/7600068631359963142)
@@ -711,13 +731,18 @@ const {
 
 ### 数据结构
 
-`{name}Group` 是一个**按 key 分组**的**响应式**数据集合：
+`{name}Group` 是一个存放**按 key 分组**数据的 `ComputedRef` 映射，而不是普通的 `reactive({})` 对象：
 
 ```ts
-confirmGroup[key]
+confirmGroup[item.id]       // <template> 中：顶层 ComputedRef 会自动解包
+confirmGroup.value[item.id] // <script setup> / JS / TS 中：必须使用 .value
 ```
 
-每个 `{name}Group[key]` 始终包含以下字段：
+- 模板中 Vue 会自动解包顶层 `ComputedRef`：使用 `confirmGroup[item.id]?.loading`（模板里**不要**写 `.value`）
+- `<script setup>` / JS / TS 中使用 `confirmGroup.value[item.id]?.loading`
+- `{name}Group[key]` 内部字段（`loading`、`error`、`data` 等）是普通值，不是 Ref，不需要再写 `.value`
+
+每个 `{name}Group.value[key]` 始终包含以下字段：
 
 ```ts
 type GroupType<M extends (...args: any[]) => any> = {
@@ -732,17 +757,21 @@ type GroupType<M extends (...args: any[]) => any> = {
 
 #### 特点说明
 
-`{name}Group[key]` 是按需生成的。如果某个 key 从未被调用过时，`{name}Group[key]` 为 `undefined`，因此访问时需要使用可选链 `?.`
+`{name}Group[key]` 是按需生成的。如果某个 key 从未被调用过时，`{name}Group.value[key]` 为 `undefined`，因此访问时需要使用可选链 `?.`
 
 ```ts
-// ✅ 正确
+// ✅ 正确（模板中）
 confirmGroup[item.id]?.loading
+
+// ✅ 正确（<script setup> / JS / TS 中）
+confirmGroup.value[item.id]?.loading
 
 // ❌ 错误（key 可能尚未存在）
 confirmGroup[item.id].loading
+confirmGroup.value[item.id].loading
 ```
 
-> 要欺骗 ts `{name}Group` 包含所有 `key` 很困难，会造成类型与实现不一致，所以统一通过可选链访问
+> 要欺骗 ts `{name}Group` 包含所有 `key` 很困难，会造成类型与实现不一致，所以统一通过可选链访问（模板之外记得加 `.value`）
 
 ### 插件特性
 

@@ -130,6 +130,8 @@ watch(() => props.id, () => queryUser(), { immediate: true })
 
 > `options.watch` supports all [Vue watch WatchSource](https://vuejs.org/api/reactivity-core.html#watch) values.
 
+> Note: by default, `watch` and `immediate` call the query function with **no arguments** — the watcher's `newValue` is not forwarded automatically. Read reactive values through the closure (`() => api.getUser(props.id)`), or forward arguments explicitly with `watchOptions.handlerCreator`.
+
 ### Watch options
 
 For other Vue watch options such as `once`, `deep`, and `flush`, `useAsyncData` supports them all via `options.watchOptions`.
@@ -240,7 +242,7 @@ When you need to update data while an async function is still running, use `getA
 import { getAsyncDataContext, useAsyncData } from 'vue-asyncx'
 
 const { progress, queryProgress } = useAsyncData('progress', async (init = 0) => {
-  const { getData, updateData } = getAsyncDataContext()
+  const { getData, updateData } = getAsyncDataContext()!
   updateData(init)
   await wait(100)
   updateData(50)
@@ -251,7 +253,9 @@ const { progress, queryProgress } = useAsyncData('progress', async (init = 0) =>
 queryProgress(10)
 ```
 
-> - `getAsyncDataContext` is only available in the **synchronous part** of the function; it is `null` inside async callbacks
+> - `getAsyncDataContext` is only available in the **synchronous part** of the `useAsyncData` fetcher; it is `null` inside async callbacks and after `await`
+> - It also returns `null` (it does not throw) when called inside `useAsync` instead of `useAsyncData`, or outside a fetcher entirely
+> - Its return type is `{ getData, updateData } | null`, so in strict TypeScript guard or assert non-null before destructuring
 > - `getData` and `updateData` already handle race conditions internally, so you don't need to worry about them when using these APIs
 
 Further reading: [Advanced usage: time slicing with mid-flight updates](https://juejin.cn/post/7600068631359963142)

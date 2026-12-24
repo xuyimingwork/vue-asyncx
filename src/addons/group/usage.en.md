@@ -34,7 +34,7 @@ Use it in a template:
       :loading="confirmGroup[item.id]?.loading"
       @click="confirm(item.id)"
     >
-      {{ confirmGroup[item.id]?.loading ? '确认中...' : '确认' }}
+      {{ confirmGroup[item.id]?.loading ? 'Confirming...' : 'Confirm' }}
     </button>
   </div>
 </template>
@@ -44,13 +44,18 @@ Use it in a template:
 
 ## Data structure
 
-`{name}Group` is a **reactive** collection of data **grouped by key**:
+`{name}Group` is a `ComputedRef` holding a reactive map of data **grouped by key** — it is not a plain `reactive({})` object:
 
 ```ts
-confirmGroup[key]
+confirmGroup[item.id]       // in <template>: top-level ComputedRef is auto-unwrapped
+confirmGroup.value[item.id] // in <script setup> / JS / TS: .value is required
 ```
 
-Each `{name}Group[key]` always includes the following fields:
+- In templates, Vue auto-unwraps the top-level `ComputedRef`: use `confirmGroup[item.id]?.loading` (do **not** write `.value` in templates).
+- In `<script setup>` / JS / TS, use `confirmGroup.value[item.id]?.loading`.
+- Fields inside `{name}Group[key]` (`loading`, `error`, `data`, …) are plain values, not Refs — do not use `.value` on them.
+
+Each `{name}Group.value[key]` always includes the following fields:
 
 ```ts
 type GroupType<M extends (...args: any[]) => any> = {
@@ -65,17 +70,21 @@ type GroupType<M extends (...args: any[]) => any> = {
 
 ### Notes
 
-`{name}Group[key]` is created on demand. If a key has never been called, `{name}Group[key]` is `undefined`, so access it with optional chaining `?.`.
+`{name}Group[key]` is created on demand. If a key has never been called, `{name}Group.value[key]` is `undefined`, so access it with optional chaining `?.`.
 
 ```ts
-// ✅ correct
+// ✅ correct (template)
 confirmGroup[item.id]?.loading
+
+// ✅ correct (<script setup> / JS / TS)
+confirmGroup.value[item.id]?.loading
 
 // ❌ incorrect (the key may not exist yet)
 confirmGroup[item.id].loading
+confirmGroup.value[item.id].loading
 ```
 
-> Forcing TypeScript to treat `{name}Group` as containing every `key` is difficult and would make types diverge from the implementation, so always access via optional chaining.
+> Forcing TypeScript to treat `{name}Group` as containing every `key` is difficult and would make types diverge from the implementation, so always access via optional chaining (and use `.value` outside templates).
 
 ## Addon features
 

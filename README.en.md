@@ -170,6 +170,20 @@ confirm('item2', { force: false })
 
 If you need to display `result`, prefer `useAsyncData`.
 
+#### Error handling
+
+`useAsync` does not swallow errors. The wrapped function still returns the original result or Promise: a failed async call rejects the returned Promise, and a synchronous throw propagates synchronously. `{name}Error` is only a reactive record of the latest error and does not handle the rejection for you.
+
+```ts
+const { confirm, confirmError } = useAsync('confirm', api.confirm)
+
+try {
+  await confirm()
+} catch (error) {
+  // Handle the failure; confirmError.value is also set
+}
+```
+
 ### Immediate execution
 
 By default, the function does not run automatically. Set `options.immediate = true` to call it automatically.
@@ -211,6 +225,8 @@ watch(() => props.id, () => init(), { immediate: true })
 ```
 
 > `options.watch` supports all [Vue watch WatchSource](https://vuejs.org/api/reactivity-core.html#watch) values.
+
+> Note: by default, `watch` and `immediate` call the wrapped function with **no arguments** — the watcher's `newValue` is not forwarded automatically. Read reactive values through the closure (`() => api.init(props.id)`), or forward arguments explicitly with `watchOptions.handlerCreator`.
 
 #### Watch options
 
@@ -468,6 +484,8 @@ watch(() => props.id, () => queryUser(), { immediate: true })
 
 > `options.watch` supports all [Vue watch WatchSource](https://vuejs.org/api/reactivity-core.html#watch) values.
 
+> Note: by default, `watch` and `immediate` call the query function with **no arguments** — the watcher's `newValue` is not forwarded automatically. Read reactive values through the closure (`() => api.getUser(props.id)`), or forward arguments explicitly with `watchOptions.handlerCreator`.
+
 #### Watch options
 
 For other Vue watch options such as `once`, `deep`, and `flush`, `useAsyncData` supports them all via `options.watchOptions`.
@@ -578,7 +596,7 @@ When you need to update data while an async function is still running, use `getA
 import { getAsyncDataContext, useAsyncData } from 'vue-asyncx'
 
 const { progress, queryProgress } = useAsyncData('progress', async (init = 0) => {
-  const { getData, updateData } = getAsyncDataContext()
+  const { getData, updateData } = getAsyncDataContext()!
   updateData(init)
   await wait(100)
   updateData(50)
@@ -589,7 +607,9 @@ const { progress, queryProgress } = useAsyncData('progress', async (init = 0) =>
 queryProgress(10)
 ```
 
-> - `getAsyncDataContext` is only available in the **synchronous part** of the function; it is `null` inside async callbacks
+> - `getAsyncDataContext` is only available in the **synchronous part** of the `useAsyncData` fetcher; it is `null` inside async callbacks and after `await`
+> - It also returns `null` (it does not throw) when called inside `useAsync` instead of `useAsyncData`, or outside a fetcher entirely
+> - Its return type is `{ getData, updateData } | null`, so in strict TypeScript guard or assert non-null before destructuring
 > - `getData` and `updateData` already handle race conditions internally, so you don't need to worry about them when using these APIs
 
 Further reading: [Advanced usage: time slicing with mid-flight updates](https://juejin.cn/post/7600068631359963142)
@@ -701,7 +721,7 @@ Use it in a template:
       :loading="confirmGroup[item.id]?.loading"
       @click="confirm(item.id)"
     >
-      {{ confirmGroup[item.id]?.loading ? '确认中...' : '确认' }}
+      {{ confirmGroup[item.id]?.loading ? 'Confirming...' : 'Confirm' }}
     </button>
   </div>
 </template>
@@ -711,13 +731,18 @@ Use it in a template:
 
 ### Data structure
 
-`{name}Group` is a **reactive** collection of data **grouped by key**:
+`{name}Group` is a `ComputedRef` holding a reactive map of data **grouped by key** — it is not a plain `reactive({})` object:
 
 ```ts
-confirmGroup[key]
+confirmGroup[item.id]       // in <template>: top-level ComputedRef is auto-unwrapped
+confirmGroup.value[item.id] // in <script setup> / JS / TS: .value is required
 ```
 
-Each `{name}Group[key]` always includes the following fields:
+- In templates, Vue auto-unwraps the top-level `ComputedRef`: use `confirmGroup[item.id]?.loading` (do **not** write `.value` in templates).
+- In `<script setup>` / JS / TS, use `confirmGroup.value[item.id]?.loading`.
+- Fields inside `{name}Group[key]` (`loading`, `error`, `data`, …) are plain values, not Refs — do not use `.value` on them.
+
+Each `{name}Group.value[key]` always includes the following fields:
 
 ```ts
 type GroupType<M extends (...args: any[]) => any> = {
@@ -732,17 +757,21 @@ type GroupType<M extends (...args: any[]) => any> = {
 
 #### Notes
 
-`{name}Group[key]` is created on demand. If a key has never been called, `{name}Group[key]` is `undefined`, so access it with optional chaining `?.`.
+`{name}Group[key]` is created on demand. If a key has never been called, `{name}Group.value[key]` is `undefined`, so access it with optional chaining `?.`.
 
 ```ts
-// ✅ correct
+// ✅ correct (template)
 confirmGroup[item.id]?.loading
+
+// ✅ correct (<script setup> / JS / TS)
+confirmGroup.value[item.id]?.loading
 
 // ❌ incorrect (the key may not exist yet)
 confirmGroup[item.id].loading
+confirmGroup.value[item.id].loading
 ```
 
-> Forcing TypeScript to treat `{name}Group` as containing every `key` is difficult and would make types diverge from the implementation, so always access via optional chaining.
+> Forcing TypeScript to treat `{name}Group` as containing every `key` is difficult and would make types diverge from the implementation, so always access via optional chaining (and use `.value` outside templates).
 
 ### Addon features
 

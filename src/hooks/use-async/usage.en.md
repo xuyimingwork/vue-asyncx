@@ -57,6 +57,20 @@ confirm('item2', { force: false })
 
 If you need to display `result`, prefer `useAsyncData`.
 
+### Error handling
+
+`useAsync` does not swallow errors. The wrapped function still returns the original result or Promise: a failed async call rejects the returned Promise, and a synchronous throw propagates synchronously. `{name}Error` is only a reactive record of the latest error and does not handle the rejection for you.
+
+```ts
+const { confirm, confirmError } = useAsync('confirm', api.confirm)
+
+try {
+  await confirm()
+} catch (error) {
+  // Handle the failure; confirmError.value is also set
+}
+```
+
 ## Immediate execution
 
 By default, the function does not run automatically. Set `options.immediate = true` to call it automatically.
@@ -98,6 +112,8 @@ watch(() => props.id, () => init(), { immediate: true })
 ```
 
 > `options.watch` supports all [Vue watch WatchSource](https://vuejs.org/api/reactivity-core.html#watch) values.
+
+> Note: by default, `watch` and `immediate` call the wrapped function with **no arguments** — the watcher's `newValue` is not forwarded automatically. Read reactive values through the closure (`() => api.init(props.id)`), or forward arguments explicitly with `watchOptions.handlerCreator`.
 
 ### Watch options
 
